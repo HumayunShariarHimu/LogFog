@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LogFog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #00ff41;
+            --neon-blue: #00f3ff;
+            --bg: #050505;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(var(--neon-blue) 0.5px, transparent 0.5px);
+            background-size: 30px 30px;
+            color: #fff;
+            font-family: 'Fira Code', monospace;
+            margin: 0; padding: 0;
+            min-height: 100vh;
+        }
+
+        #main-app { display: none; padding: 15px; max-width: 600px; margin: 0 auto; }
+
+        header { text-align: center; padding: 25px 0; }
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin: 0;
+        }
+
+        .search-container { position: sticky; top: 10px; z-index: 100; margin-bottom: 25px; }
+        .search-input {
+            width: 100%; height: 50px;
+            background: #111; border: 1px solid var(--neon-blue);
+            border-radius: 8px; color: #fff; padding: 0 15px;
+            font-size: 16px; outline: none;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        .card {
+            background: rgba(15, 15, 15, 0.9);
+            border: 1px solid #222; border-radius: 10px;
+            padding: 15px; margin-bottom: 12px;
+        }
+
+        .card h3 {
+            font-family: 'Orbitron', sans-serif; font-size: 1rem;
+            margin: 0 0 15px 0; color: #00f3ff; word-break: break-all;
+        }
+
+        .btn-stack { display: flex; gap: 8px; }
+        
+        /* লিঙ্কের মতো বাটন ব্যবহার করা হয়েছে যাতে ব্রাউজার ব্লক না করে */
+        .btn {
+            flex: 1; padding: 12px 5px;
+            text-align: center; text-decoration: none;
+            font-size: 0.75rem; font-weight: bold;
+            border-radius: 5px; 
+            border: 1px solid #444; color: #fff;
+            background: #1a1a1a; cursor: pointer;
+            display: block;
+        }
+
+        .btn-active { border-color: var(--neon-blue); color: var(--neon-blue); }
+        .btn:active { background: var(--neon-blue); color: #000; transform: scale(0.98); }
+
+        /* সিম্পল লোডার */
+        #loader {
+            position: fixed; inset: 0; background: var(--bg);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <h2 style="color: var(--neon-blue); font-family: 'Orbitron';">INITIALIZING...</h2>
+    </div>
+
+    <div id="main-app">
+        <header>
+            <h1>LogFog</h1>
+            <p id="counter" style="color: var(--neon-green); font-size: 0.7rem;"></p>
+            
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="সার্চ করুন..." oninput="filterData()">
+        </div>
+
+        <div id="cardGrid"></div>
+    </div>
+
+<script>
+    let dbData = [];
+
+    async function startApp() {
+        try {
+            const response = await fetch('database_list.html');
+            const text = await response.text();
+            const doc = new DOMParser().parseFromString(text, 'text/html');
+            const items = doc.querySelectorAll('.database');
+            
+            items.forEach(item => {
+                let h2 = item.querySelector('h2');
+                if(h2) {
+                    let name = h2.innerText.trim();
+                    if(name) dbData.push(name);
+                }
+            });
+
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            document.getElementById('counter').innerText = `SYSTEM READY: ${dbData.length} NODES`;
+            render(dbData);
+        } catch (e) {
+            document.getElementById('loader').innerHTML = "<h2 style='color:red'>FILE NOT FOUND!</h2>";
+        }
+    }
+
+    function render(list) {
+        const grid = document.getElementById('cardGrid');
+        grid.innerHTML = '';
+
+        list.slice(0, 200).forEach(name => {
+            // ক্লিন ডর্ক ফরমেট
+            const cleanName = name.replace(/[^\w\s]/gi, '');
+            const dork1 = encodeURIComponent(`"${cleanName}" combo leak`);
+            const dork2 = encodeURIComponent(`intitle:"index of" "${cleanName}"`);
+
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <h3>${name}</h3>
+                <div class="btn-stack">
+                    <a href="https://www.google.com/search?q=${dork1}" target="_blank" class="btn btn-active">SEARCH_LOGS</a>
+                    <a href="https://www.google.com/search?q=${dork2}" target="_blank" class="btn">DIR_SCAN</a>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function filterData() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = dbData.filter(n => n.toLowerCase().includes(query));
+        render(filtered);
+    }
+
+    window.onload = startApp;
+</script>
+</body>
+</html>
